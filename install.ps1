@@ -21,7 +21,7 @@ $arch = switch ($cpu) {
     'ARM64' { 'arm64' }
     default { throw 'Unsupported CPU.' }
 }
-$base = 'https://github.com/HiQ-AI/comms/releases/latest/download'
+$base = if ($env:COMMS_RELEASE_BASE_URL) { $env:COMMS_RELEASE_BASE_URL } else { 'https://download.hiq.earth/cli/comms/latest' }
 $asset = "comms_windows_$arch.zip"
 $tmp = Join-Path $state ([guid]::NewGuid().ToString())
 New-Item -Path $tmp -ItemType Directory | Out-Null

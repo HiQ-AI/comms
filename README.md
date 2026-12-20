@@ -19,14 +19,16 @@ Sign in to [dws](https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli) as 
 **macOS (launchd) / Linux (systemd)** — `~/.local/bin` → `PATH`
 
 ```sh
-curl -fsSL https://github.com/HiQ-AI/comms/releases/latest/download/install.sh | sh
+curl -fsSL https://download.hiq.earth/cli/comms/latest/install.sh | sh
 ```
 
 **Windows (PowerShell)**
 
 ```powershell
-irm https://github.com/HiQ-AI/comms/releases/latest/download/install.ps1 | iex
+irm https://download.hiq.earth/cli/comms/latest/install.ps1 | iex
 ```
+
+Fallback: [GitHub Releases](https://github.com/HiQ-AI/comms/releases/latest). Set `COMMS_RELEASE_BASE_URL` to `https://github.com/HiQ-AI/comms/releases/latest/download` to download packages from GitHub.
 
 ```sh
 comms version
