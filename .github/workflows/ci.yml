@@ -1,0 +1,25 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and smoke test offline
+        shell: bash
+        run: |
+          set -eu
+          export HOME="$(mktemp -d)"
+          export XDG_STATE_HOME="$HOME/state" PYTHONPYCACHEPREFIX="$HOME/cache"
+          python3 -m py_compile bin/comms
+          bin/comms --help
+          bin/comms subscribe --at-me
+          bin/comms list
+          rc=0
+          bin/comms status || rc=$?
+          test "$rc" = 1
+          rc=0
+          bin/comms wait --sub at-me --after latest --timeout 1 || rc=$?
+          test "$rc" = 124

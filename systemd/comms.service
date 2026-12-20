@@ -1,0 +1,14 @@
+[Unit]
+Description=Comms message listener
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/comms daemon
+Restart=on-failure
+RestartSec=5s
+KillMode=mixed
+UMask=0077
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+
+[Install]
+WantedBy=default.target
