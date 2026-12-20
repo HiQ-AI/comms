@@ -16,7 +16,7 @@ if (($userPath -split ';') -contains $bin) {
 }
 $env:Path = ($env:Path -split ';' | Where-Object { $_ -ne $bin }) -join ';'
 
-foreach ($file in @((Join-Path $bin 'comms.cmd'), (Join-Path $bin 'comms.py'), (Join-Path $bin 'dws-path.txt'), (Join-Path $skill 'SKILL.md'))) {
+foreach ($file in @((Join-Path $bin 'comms.exe'), (Join-Path $bin 'dws-path.txt'), (Join-Path $skill 'SKILL.md'))) {
     if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file -Force }
 }
 if ($Purge) {

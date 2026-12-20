@@ -1,0 +1,27 @@
+version: 2
+project_name: comms
+builds:
+  - main: ./cmd/comms
+    binary: comms
+    env: [CGO_ENABLED=0]
+    goos: [darwin, linux, windows]
+    goarch: [amd64, arm64]
+    ldflags: ['-s -w -X main.version={{ .Version }}']
+archives:
+  - name_template: 'comms_{{ .Os }}_{{ .Arch }}'
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - LICENSE
+      - launchd/local.comms.plist.in
+      - systemd/comms.service
+      - windows-task.ps1
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+release:
+  extra_files:
+    - glob: install.sh
+    - glob: install.ps1
