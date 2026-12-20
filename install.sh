@@ -15,7 +15,7 @@ case $(uname -m) in
   *) printf 'Unsupported CPU\n' >&2; exit 1 ;;
 esac
 dws=$(PATH=$PATH:$bin command -v dws) || { printf 'Install and log in to dws first\n' >&2; exit 1; }
-base=https://github.com/HiQ-AI/comms/releases/latest/download
+base=${COMMS_RELEASE_BASE_URL:-https://download.hiq.earth/cli/comms/latest}
 asset=comms_${os}_${arch}.tar.gz
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
