@@ -11,6 +11,7 @@ One resident daemon holds `dws event +listen-im` long connections for every subs
 ## Rules
 
 - Do **not** poll dws yourself (`dws chat +chat-messages` loops, scripts with `sleep`), and never run `dws event +listen-im` for a target comms already watches: it shares the server subscription, and when it exits it cancels that subscription for comms too. Do not `sleep` inside a turn waiting for messages.
+- Do **not** start a second manual `comms daemon` when the login service (`launchd`, `systemd`, or Scheduled Task) is already running. Check `comms version` and `comms status` first; install or refresh this skill with `comms skill install [directory]`.
 - Run `comms wait` as a **background** command (Bash `run_in_background: true`). Its exit wakes the session.
 - After **every** exit — match, timeout or error — handle it and **immediately re-launch `wait` with the new sequence** (`NEXT_AFTER`) before ending the turn. Forgetting to re-arm means missed messages.
 - Keep your own `NEXT_AFTER` number (put it in your task checkpoint/handoff). Other sessions keep theirs; they do not interfere.
