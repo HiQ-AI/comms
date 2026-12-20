@@ -6,6 +6,14 @@ Wake an agent when a DingTalk message arrives instead of polling chat history.
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![CI](https://github.com/HiQ-AI/comms/actions/workflows/ci.yml/badge.svg)](https://github.com/HiQ-AI/comms/actions/workflows/ci.yml)
 
+## When to Use
+
+- **Event-driven agents on DingTalk.** Wake digital employees, ops controllers, or personal assistants as soon as an `@mention`, DM, or project-group message arrives, instead of burning tokens polling `dws` history in a loop.
+- **Multiple agents sharing one connection.** Run one resident daemon (`launchd`, `systemd`, or Scheduled Task) for all local agent sessions instead of opening duplicate DingTalk stream connections.
+- **No missed messages across restarts or compactions.** Resume precisely with `comms wait --sub NAME --after <seq>` using the previous call's `NEXT_AFTER` cursor.
+
+**When you don't need Comms:** sending a one-off message or manually searching past chat history (use `dws` directly).
+
 ## Highlights
 
 - Subscribe to mentions, a group or a sender.
@@ -14,7 +22,7 @@ Wake an agent when a DingTalk message arrives instead of polling chat history.
 
 ## Quick Start
 
-Sign in to [dws](https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli) as the user running Comms. The installer downloads a single Go binary from GitHub Releases, verifies SHA-256, installs the skill and registers a login service. Both amd64 and arm64 are supported.
+Sign in to [dws](https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli) as the user running Comms. The installer downloads a single Go binary from the HiQ CDN (with GitHub Releases as fallback), verifies SHA-256, installs the skill and registers a login service. Both amd64 and arm64 are supported.
 
 **macOS (launchd) / Linux (systemd)** — `~/.local/bin` → `PATH`
 

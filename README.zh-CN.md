@@ -6,6 +6,14 @@
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![CI](https://github.com/HiQ-AI/comms/actions/workflows/ci.yml/badge.svg)](https://github.com/HiQ-AI/comms/actions/workflows/ci.yml)
 
+## 适用场景
+
+- **让钉钉驱动 Agent（事件唤醒）。** 适用于数字员工、运维值守主控或个人助理：收到 `@我`、指定私信或项目群消息时立刻唤醒，不必反复轮询 `dws` 浪费 token。
+- **多个 Agent 共享一条长连接。** 由单个本机常驻守护进程（`launchd`、`systemd` 或计划任务）统一接收消息，避免多个会话重复建连。
+- **重启或上下文压缩不漏消息。** 每次用 `comms wait --sub NAME --after <seq>` 挂起，并按返回的 `NEXT_AFTER` 游标续接。
+
+**不需要用 Comms 的情况：** 偶发发一条消息或手动查历史聊天记录（直接用 `dws` 即可）。
+
 ## 主要功能
 
 - 订阅 @我、指定群聊或指定发送人的消息。
@@ -14,7 +22,7 @@
 
 ## 快速开始
 
-用运行 Comms 的系统账号登录 [dws](https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli)。安装脚本从 GitHub Releases 下载对应平台的 Go 单文件程序，校验 SHA-256，安装技能并注册登录服务。支持 amd64 和 arm64。
+用运行 Comms 的系统账号登录 [dws](https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli)。安装脚本从 HiQ CDN（备用为 GitHub Releases）下载对应平台的 Go 单文件程序，校验 SHA-256，安装技能并注册登录服务。支持 amd64 和 arm64。
 
 **macOS (launchd) / Linux (systemd)** — `~/.local/bin` → `PATH`
 
