@@ -39,7 +39,10 @@ if [ "$os" = darwin ]; then
   plist=$HOME/Library/LaunchAgents/local.comms.plist
   mkdir -p "$(dirname "$plist")"
   cp "$tmp/launchd/local.comms.plist.in" "$plist"
-  plutil -replace ProgramArguments.0 -string "$bin/comms" "$plist"
+  plutil -remove ProgramArguments "$plist"
+  plutil -insert ProgramArguments -array "$plist"
+  plutil -insert ProgramArguments.0 -string "$bin/comms" "$plist"
+  plutil -insert ProgramArguments.1 -string "daemon" "$plist"
   plutil -replace EnvironmentVariables.PATH -string "$service_path" "$plist"
   plutil -replace EnvironmentVariables.XDG_STATE_HOME -string "$state_home" "$plist"
   plutil -replace StandardOutPath -string "$state/daemon.log" "$plist"
