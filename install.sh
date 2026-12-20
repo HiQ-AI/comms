@@ -1,45 +1,68 @@
-#!/usr/bin/env bash
-# Install comms CLI, Claude Code skill and LaunchAgent for the current user.
-set -euo pipefail
-cd "$(dirname "$0")"
-
-BIN_DIR="$HOME/.local/bin"
-SKILL_DIR="$HOME/.claude/skills/comms"
-STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
-STATE="$STATE_HOME/comms"
-PLIST="$HOME/Library/LaunchAgents/local.comms.plist"
-LABEL="local.comms"
-
-command -v dws >/dev/null || [ -x "$BIN_DIR/dws" ] || { echo "dws not found; install and log in to dws first" >&2; exit 1; }
-PYTHON="$(command -v python3)" || { echo "python3 >= 3.8 required" >&2; exit 1; }
-"$PYTHON" -c 'import sys; sys.exit(sys.version_info < (3, 8))' || { echo "python3 >= 3.8 required" >&2; exit 1; }
-DWS_DIR="$(dirname "$(command -v dws || echo "$BIN_DIR/dws")")"
-
-install -d -m 700 "$STATE"
-install -d "$BIN_DIR" "$SKILL_DIR" "$(dirname "$PLIST")"
-install -m 755 bin/comms "$BIN_DIR/comms"
-install -m 644 skills/comms/SKILL.md "$SKILL_DIR/SKILL.md"
-
-"$PYTHON" - "$PLIST" "$PYTHON" "$BIN_DIR/comms" "$STATE_HOME" "$DWS_DIR:$BIN_DIR:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" <<'PYTHON'
-import plistlib, sys
-out, python, cli, state_home, path = sys.argv[1:]
-with open("launchd/local.comms.plist.in", "rb") as f:
-    job = plistlib.load(f)
-job["ProgramArguments"][:2] = [python, cli]
-job["EnvironmentVariables"].update(PATH=path, XDG_STATE_HOME=state_home)
-job["StandardOutPath"] = job["StandardErrorPath"] = state_home + "/comms/daemon.log"
-with open(out, "wb") as f:
-    plistlib.dump(job, f)
-PYTHON
-touch "$STATE/daemon.log"; chmod 600 "$STATE/daemon.log"
-
-# bootout is asynchronous: wait for the old instance to be gone before bootstrapping.
-launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
-for _ in $(seq 1 60); do
-  launchctl print "gui/$(id -u)/$LABEL" >/dev/null 2>&1 || break
-  sleep 0.5
-done
-launchctl bootstrap "gui/$(id -u)" "$PLIST"
-echo "installed: $BIN_DIR/comms, $SKILL_DIR/SKILL.md, $PLIST"
-case ":$PATH:" in *":$BIN_DIR:"*) ;; *) echo "Add $BIN_DIR to PATH" ;; esac
-echo "next: comms subscribe --group <群ID或群名> ; comms status"
+#!/bin/sh
+set -eu
+umask 077
+bin=$HOME/.local/bin
+state_home=${XDG_STATE_HOME:-$HOME/.local/state}
+state=$state_home/comms
+case $(uname -s) in
+  Darwin) os=darwin ;;
+  Linux) os=linux ;;
+  *) printf 'Unsupported OS\n' >&2; exit 1 ;;
+esac
+case $(uname -m) in
+  arm64|aarch64) arch=arm64 ;;
+  x86_64|amd64) arch=amd64 ;;
+  *) printf 'Unsupported CPU\n' >&2; exit 1 ;;
+esac
+dws=$(PATH=$PATH:$bin command -v dws) || { printf 'Install and log in to dws first\n' >&2; exit 1; }
+base=https://github.com/HiQ-AI/comms/releases/latest/download
+asset=comms_${os}_${arch}.tar.gz
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+curl -fsSL "$base/$asset" -o "$tmp/$asset"
+curl -fsSL "$base/checksums.txt" -o "$tmp/checksums.txt"
+expected=$(awk -v file="$asset" '$2 == file {print $1}' "$tmp/checksums.txt")
+if command -v sha256sum >/dev/null; then
+  actual=$(sha256sum "$tmp/$asset")
+else
+  actual=$(shasum -a 256 "$tmp/$asset")
+fi
+[ -n "$expected" ] && [ "${actual%% *}" = "$expected" ] || { printf 'SHA-256 mismatch\n' >&2; exit 1; }
+tar -xzf "$tmp/$asset" -C "$tmp"
+mkdir -p "$bin" "$state"
+chmod 700 "$state"
+install -m 755 "$tmp/comms" "$bin/comms.new"
+mv -f "$bin/comms.new" "$bin/comms"
+"$bin/comms" skill install
+service_path="$(dirname "$dws"):$bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+if [ "$os" = darwin ]; then
+  plist=$HOME/Library/LaunchAgents/local.comms.plist
+  mkdir -p "$(dirname "$plist")"
+  cp "$tmp/launchd/local.comms.plist.in" "$plist"
+  plutil -replace ProgramArguments.0 -string "$bin/comms" "$plist"
+  plutil -replace EnvironmentVariables.PATH -string "$service_path" "$plist"
+  plutil -replace EnvironmentVariables.XDG_STATE_HOME -string "$state_home" "$plist"
+  plutil -replace StandardOutPath -string "$state/daemon.log" "$plist"
+  plutil -replace StandardErrorPath -string "$state/daemon.log" "$plist"
+  touch "$state/daemon.log"
+  chmod 600 "$state/daemon.log"
+  domain=gui/$(id -u)
+  launchctl bootout "$domain/local.comms" 2>/dev/null || true
+  for i in $(seq 1 60); do
+    launchctl print "$domain/local.comms" >/dev/null 2>&1 || break
+    sleep 0.5
+  done
+  launchctl bootstrap "$domain" "$plist"
+else
+  units=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user
+  mkdir -p "$units"
+  cp "$tmp/systemd/comms.service" "$units/comms.service"
+  mkdir -p "$units/comms.service.d"
+  escape() { printf '%s' "$1" | sed 's/\\/\\\\/g;s/"/\\"/g;s/%/%%/g'; }
+  printf '[Service]\nEnvironment="PATH=%s" "XDG_STATE_HOME=%s"\n' "$(escape "$service_path")" "$(escape "$state_home")" > "$units/comms.service.d/paths.conf"
+  systemctl --user daemon-reload
+  systemctl --user enable comms.service
+  systemctl --user restart comms.service
+fi
+case ":$PATH:" in *":$bin:"*) ;; *) printf 'Add %s to PATH\n' "$bin" ;; esac
+printf 'Installed. Run comms status\n'

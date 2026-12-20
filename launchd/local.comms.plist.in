@@ -5,13 +5,13 @@
   <key>Label</key><string>local.comms</string>
   <key>ProgramArguments</key>
   <array>
-    <string>@PYTHON@</string>
     <string>@BIN@</string>
     <string>daemon</string>
   </array>
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key><string>@PATH@</string>
+    <key>XDG_STATE_HOME</key><string>@STATE_HOME@</string>
   </dict>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>

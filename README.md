@@ -14,17 +14,28 @@ Wake an agent when a DingTalk message arrives instead of polling chat history.
 
 ## Quick Start
 
-Install Python 3.8+ and sign in to [dws](https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli) as the user who will run Comms. On macOS, put `~/.local/bin` on `PATH`, then subscribe to mentions:
+Sign in to [dws](https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli) as the user running Comms. The installer downloads a single Go binary from GitHub Releases, verifies SHA-256, installs the skill and registers a login service. Both amd64 and arm64 are supported.
+
+**macOS (launchd) / Linux (systemd)** — `~/.local/bin` → `PATH`
 
 ```sh
-git clone https://github.com/HiQ-AI/comms.git
-cd comms && ./install.sh
+curl -fsSL https://github.com/HiQ-AI/comms/releases/latest/download/install.sh | sh
+```
+
+**Windows (PowerShell)**
+
+```powershell
+irm https://github.com/HiQ-AI/comms/releases/latest/download/install.ps1 | iex
+```
+
+```sh
+comms version
 comms status
 comms subscribe --at-me
 comms list
 ```
 
-On Windows use [install.ps1](install.ps1) instead of `install.sh`. Linux users can install [bin/comms](bin/comms) in `~/.local/bin` and enable the [systemd user service](systemd/comms.service).
+Run `comms skill install [directory]` to install the embedded `SKILL.md` separately. The default directory is `~/.claude/skills/comms`.
 
 ## Use with AI Agents
 

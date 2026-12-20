@@ -14,17 +14,28 @@
 
 ## 快速开始
 
-安装 Python 3.8+，用运行 Comms 的系统账号登录 [dws](https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli)。在 macOS 上将 `~/.local/bin` 加入 `PATH`，然后订阅 @我 消息：
+用运行 Comms 的系统账号登录 [dws](https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli)。安装脚本从 GitHub Releases 下载对应平台的 Go 单文件程序，校验 SHA-256，安装技能并注册登录服务。支持 amd64 和 arm64。
+
+**macOS (launchd) / Linux (systemd)** — `~/.local/bin` → `PATH`
 
 ```sh
-git clone https://github.com/HiQ-AI/comms.git
-cd comms && ./install.sh
+curl -fsSL https://github.com/HiQ-AI/comms/releases/latest/download/install.sh | sh
+```
+
+**Windows (PowerShell)**
+
+```powershell
+irm https://github.com/HiQ-AI/comms/releases/latest/download/install.ps1 | iex
+```
+
+```sh
+comms version
 comms status
 comms subscribe --at-me
 comms list
 ```
 
-Windows 用户改用 [install.ps1](install.ps1) 安装。Linux 用户可将 [bin/comms](bin/comms) 安装到 `~/.local/bin`，再启用 [systemd 用户服务](systemd/comms.service)。
+用 `comms skill install [目录]` 单独安装内嵌的 `SKILL.md`，默认目录为 `~/.claude/skills/comms`。
 
 ## 与 AI Agent 配合使用
 
