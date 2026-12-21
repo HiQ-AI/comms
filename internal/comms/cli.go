@@ -276,6 +276,13 @@ func (a app) show(c config, list, verbose bool) (int, error) {
 			print("%s", msg)
 		} else {
 			print("daemon: running pid=%v since %v", d["pid"], d["started"])
+			if rawKeys, ok := d["stream_keys"].([]any); ok && len(rawKeys) > 0 {
+				keys := make([]string, 0, len(rawKeys))
+				for _, k := range rawKeys {
+					keys = append(keys, fmt.Sprint(k))
+				}
+				print("stream: state=%s pid=%v keys=%s", first(d.str("stream_state"), "-"), d["stream_pid"], strings.Join(keys, ","))
+			}
 			if d["health"] == "failing" {
 				print("health: FAILING x%v since check at %v: %v", d["health_failures"], d["health_error_at"], d["health_error"])
 			} else if verbose && d["health_ok_at"] != nil {
