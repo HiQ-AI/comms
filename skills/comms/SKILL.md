@@ -6,11 +6,11 @@ compatibility: macOS, Linux or Windows 10/11; installed comms CLI with its login
 
 # Comms
 
-One resident daemon holds `dws event +listen-im` long connections for every subscription and appends messages to local files. It starts at user login via a macOS LaunchAgent, a Linux systemd user service or a Windows scheduled task. Sessions never talk to DingTalk while waiting: `comms wait` only reads those files, so any number of sessions can wait on the same subscription.
+One resident daemon runs a single shared `dws event consume` stream covering the event keys required by all active subscriptions, fans matching messages out locally to per-subscription JSONL files, and keeps `dws` process count constant regardless of subscription count. It starts at user login via a macOS LaunchAgent, a Linux systemd user service or a Windows scheduled task. Sessions never talk to DingTalk while waiting: `comms wait` only reads those files, so any number of sessions can wait on the same subscription.
 
 ## Rules
 
-- Do **not** poll dws yourself (`dws chat +chat-messages` loops, scripts with `sleep`), and never run `dws event +listen-im` for a target comms already watches: it shares the server subscription, and when it exits it cancels that subscription for comms too. Do not `sleep` inside a turn waiting for messages.
+- Do **not** poll dws yourself (`dws chat +chat-messages` loops, scripts with `sleep`), and never run `dws event +listen-im` or `dws event consume` for IM events comms already watches: it shares the server subscription, and when it exits it cancels that subscription for comms too. Do not `sleep` inside a turn waiting for messages.
 - Do **not** start a second manual `comms daemon` when the login service (`launchd`, `systemd`, or Scheduled Task) is already running. Check `comms version` and `comms status` first; install or refresh this skill with `comms skill install [directory]`.
 - Run `comms wait` as a **background** command (Bash `run_in_background: true`). Its exit wakes the session.
 - After **every** exit — match, timeout or error — handle it and **immediately re-launch `wait` with the new sequence** (`NEXT_AFTER`) before ending the turn. Forgetting to re-arm means missed messages.

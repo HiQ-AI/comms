@@ -9,7 +9,7 @@ Wake an agent when a DingTalk message arrives instead of polling chat history.
 ## When to Use
 
 - **Event-driven agents on DingTalk.** Wake digital employees, ops controllers, or personal assistants as soon as an `@mention`, DM, or project-group message arrives, instead of burning tokens polling `dws` history in a loop.
-- **Multiple agents sharing one connection.** Run one resident daemon (`launchd`, `systemd`, or Scheduled Task) for all local agent sessions instead of opening duplicate DingTalk stream connections.
+- **Multiple agents sharing one connection.** Run one resident daemon (`launchd`, `systemd`, or Scheduled Task) backed by a single shared `dws event consume` stream that fans out locally to every subscription, keeping `dws` process count constant no matter how many people, groups, or sessions you watch.
 - **No missed messages across restarts or compactions.** Resume precisely with `comms wait --sub NAME --after <seq>` using the previous call's `NEXT_AFTER` cursor.
 
 **When you don't need Comms:** sending a one-off message or manually searching past chat history (use `dws` directly).
