@@ -12,7 +12,7 @@ One resident daemon runs a single shared `dws event consume` stream covering the
 
 - Do **not** poll dws yourself (`dws chat +chat-messages` loops, scripts with `sleep`), and never run `dws event +listen-im` or `dws event consume` for IM events comms already watches: it shares the server subscription, and when it exits it cancels that subscription for comms too. Do not `sleep` inside a turn waiting for messages.
 - Do **not** start a second manual `comms daemon` when the login service (`launchd`, `systemd`, or Scheduled Task) is already running. Check `comms version` and `comms status` first; install or refresh this skill with `comms skill install [directory]`.
-- Run `comms wait` as a **background** command (Bash `run_in_background: true`). Its exit wakes the session.
+- Run `comms wait` as a **background** command: in **Antigravity**, call `run_command` with **`IsDaemon: true`, `WaitMsBeforeAsync: 500`** (using `IsDaemon: false` queues user messages behind the watcher; `IsDaemon: true` keeps input unblocked and still auto-wakes the session on exit); in **Claude Code**, use Bash `run_in_background: true`.
 - After **every** exit — match, timeout or error — handle it and **immediately re-launch `wait` with the new sequence** (`NEXT_AFTER`) before ending the turn. Forgetting to re-arm means missed messages.
 - Keep your own `NEXT_AFTER` number (put it in your task checkpoint/handoff). Other sessions keep theirs; they do not interfere.
 - Use `--exclude-sender <你自己的姓名>` so messages you sent (including via dws) do not wake you. Messages sent by the dws user show up as that person's name.
