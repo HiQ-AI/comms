@@ -1,4 +1,4 @@
-# Comms
+# <img src="assets/logo.svg" width="32" height="32" align="absmiddle" alt="Comms" /> Comms
 
 钉钉消息到达时唤醒 Agent，无需反复查询聊天记录。
 

@@ -1,4 +1,4 @@
-# Comms
+# <img src="assets/logo.svg" width="32" height="32" align="absmiddle" alt="Comms" /> Comms
 
 Wake an agent when a DingTalk message arrives instead of polling chat history.
 
